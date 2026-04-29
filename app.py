@@ -8,9 +8,9 @@ app = Flask(__name__)
 # Enable CORS so the HTML frontend can talk to this Python server
 CORS(app)
 
-print("Initializing Elite Bayes Engine...")
+print("Initializing Elite Bayes Engine with Variance Smoothing...")
 
-# --- THE DATA SCIENCE UPGRADE ---
+# --- THE DATA SCIENCE PIPELINE ---
 print("Loading training data from bank_training_data.csv...")
 try:
     # Load the 1,000 rows of generated data
@@ -26,12 +26,13 @@ except FileNotFoundError:
     print("Please run generate_data.py first to build the dataset.")
     exit()
 
-# Train the Gaussian Naive Bayes Engine on the real dataset
-model = GaussianNB()
+# --- THE FIX: VARIANCE SMOOTHING ---
+# We add a 1% smoothing factor so the probability curve never hits absolute 0.
+# This fixes the "Zero-Frequency" bug where 1 weird input overrides everything else.
+model = GaussianNB(var_smoothing=0.01)
 model.fit(X_train, y_train)
 
 # Extract the mathematical "Means" (averages) of a Fraudster for the UI Audit Log
-# theta_[1] grabs the averages for Class 1 (Fraud)
 fraud_means = model.theta_[1] 
 
 # --- CREATE THE API ENDPOINT ---
